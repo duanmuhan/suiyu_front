@@ -1,4 +1,5 @@
 import * as Device from 'expo-device';
+import { Link } from 'expo-router';
 import { Platform, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -46,7 +47,7 @@ export default function HomeScreen() {
         <ThemedView type="backgroundElement" style={styles.stepContainer}>
           <HintRow
             title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
+            hint={<ThemedText type="code">src/app/(tabs)/index.tsx</ThemedText>}
           />
           <HintRow title="Dev tools" hint={getDevMenuHint()} />
           <HintRow
@@ -55,6 +56,9 @@ export default function HomeScreen() {
           />
         </ThemedView>
 
+        <Link href="/login">
+          <ThemedText type="linkPrimary">登录随遇</ThemedText>
+        </Link>
         {Platform.OS === 'web' && <WebBadge />}
       </SafeAreaView>
     </ThemedView>
