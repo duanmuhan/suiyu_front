@@ -9,11 +9,11 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
-  authConfigured, getCarrierNumber, legalUrls, sendSmsCode, signInWithCarrier, signInWithSms,
+  authConfigured, restoreSession, getCarrierNumber, legalUrls, sendSmsCode, signInWithCarrier, signInWithSms,
 } from '@/services/phone-auth';
 
 type Mode = 'checking' | 'carrier' | 'sms';
-const logo = require('@/assets/login/logo.png');
+const logo = require('@/assets/login/logo.svg');
 const back = require('@/assets/login/back.svg');
 const ink = '#172643';
 const blue = '#2466F1';
@@ -30,11 +30,14 @@ export default function LoginScreen() {
   const [seconds, setSeconds] = useState(0);
   const requestInFlight = useRef(false);
   const mounted = useRef(false);
-  const { height } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
 
   useEffect(() => {
     mounted.current = true;
+    void restoreSession().then(ok => {
+      if (ok && mounted.current && !requestInFlight.current) router.replace('/home');
+    }).catch(() => undefined);
     let active = true;
     const timeout = setTimeout(() => {
       active = false;
@@ -87,7 +90,7 @@ export default function LoginScreen() {
       setNotice('请输入有效的中国大陆手机号。');
       return;
     }
-    if (mode === 'sms' && action === 'login' && !/^\d{4,8}$/.test(code)) {
+    if (mode === 'sms' && action === 'login' && !/^\d{6}$/.test(code)) {
       setNotice('请输入短信中的验证码。');
       return;
     }
@@ -98,17 +101,17 @@ export default function LoginScreen() {
       if (mode === 'carrier') {
         const signedIn = await signInWithCarrier();
         if (!mounted.current) return;
-        if (signedIn) router.dismissTo('/');
+        if (signedIn) router.replace('/home');
         else switchMode('sms');
       } else if (action === 'send') {
-        await sendSmsCode(`+86${phone}`);
+        const message = await sendSmsCode(`+86${phone}`);
         if (!mounted.current) return;
         setSeconds(60);
         setRetryAt(Date.now() + 60000);
-        setNotice('验证码已发送。');
+        setNotice(message || '验证码已发送。');
       } else {
         await signInWithSms(`+86${phone}`, code);
-        if (mounted.current) router.dismissTo('/');
+        if (mounted.current) router.replace('/home');
       }
     } catch (error) {
       if (!mounted.current) return;
@@ -147,18 +150,18 @@ export default function LoginScreen() {
           <Image source={require('@/assets/login/wave.svg')} style={styles.wave} contentFit="fill" />
         </View>
       )}
-      {mode === 'sms' && (
+      {mode === 'sms' && !!maskedNumber && (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="返回"
           disabled={pending}
           style={[styles.back, { top: Math.max(insets.top, 53 * scale) }]}
-          onPress={() => maskedNumber ? switchMode('carrier') : router.dismissTo('/')}>
+          onPress={() => switchMode('carrier')}>
           <Image source={back} style={styles.backIcon} />
         </Pressable>
       )}
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[
-        styles.scrollContent, { paddingTop: logoTop, paddingBottom: insets.bottom + 24 },
+        styles.scrollContent, { paddingTop: logoTop, paddingBottom: insets.bottom + 24, paddingHorizontal: width > 0 && width < 360 ? 20 : 32 },
       ]}>
         <Image source={logo} style={styles.logo} contentFit="contain" accessibilityLabel="随遇" accessible />
         {mode === 'checking' ? (
@@ -259,7 +262,7 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#FFFFFF' },
-  scrollContent: { alignItems: 'center', paddingHorizontal: 32 },
+  scrollContent: { alignItems: 'center' },
   circleLarge: { position: 'absolute', top: -85, left: -92, width: 235, height: 208 },
   circleSmall: { position: 'absolute', top: 87, left: 79, width: 59, height: 59 },
   wave: { position: 'absolute', bottom: 0, width: '100%', height: 132 },
