@@ -77,6 +77,11 @@ export default function LoginScreen() {
 
   async function run(action: 'send' | 'login') {
     if (requestInFlight.current) return;
+    // 临时用于开发环境预览首页。
+    if (__DEV__ && action === 'login') {
+      router.replace('/home');
+      return;
+    }
     setNotice('');
     if (!authConfigured) {
       setNotice('登录服务暂未配置。');

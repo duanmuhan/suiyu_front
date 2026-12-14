@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -31,8 +32,8 @@ export function CommunityPage({ title, action, onBack, padding = 20, children }:
         <View style={[styles.header, { paddingHorizontal: pagePadding }]}>
           <View style={styles.heading}>
             {onBack && (
-              <Pressable accessibilityRole="button" accessibilityLabel="返回好友" onPress={onBack} style={styles.back}>
-                <Image source={require('@/assets/community/request-back.svg')} style={styles.backIcon} contentFit="contain" />
+              <Pressable accessibilityRole="button" accessibilityLabel="返回" onPress={onBack} style={styles.back}>
+                <Image source={require('@/assets/login/back.svg')} style={styles.backIcon} contentFit="contain" />
               </Pressable>
             )}
             <Text accessibilityRole="header" style={styles.title}>{title}</Text>
@@ -65,4 +66,3 @@ const styles = StyleSheet.create({
   action: { minHeight: 44, justifyContent: 'center' },
   actionText: { color: communityColors.blue, fontSize: 16, fontWeight: '700' },
 });
-import { Image } from 'expo-image';
